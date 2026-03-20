@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué Gato Eres?</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff8f0;
+    --card: #ffffff;
+    --accent1: #ff6b9d;
+    --accent2: #ffb347;
+    --accent3: #7ec8e3;
+    --accent4: #b5ead7;
+    --text: #2d2d2d;
+    --muted: #888;
+    --shadow: 0 8px 32px rgba(255,107,157,0.13);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 20% 20%, #ffd6e7 0%, transparent 40%),
+                      radial-gradient(circle at 80% 80%, #c9f0ff 0%, transparent 40%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    animation: fadeDown 0.7s ease;
+  }
+
+  header .paw { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    color: var(--accent1);
+    text-shadow: 3px 3px 0 #ffd6e7;
+    letter-spacing: 1px;
+  }
+
+  header p {
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  .quiz-container {
+    max-width: 680px;
+    margin: 30px auto 0;
+  }
+
+  .progress-bar-wrap {
+    background: #ffe0ee;
+    border-radius: 99px;
+    height: 10px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,1.4,.6,1);
+    width: 0%;
+  }
+
+  .question-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 32px 30px 26px;
+    box-shadow: var(--shadow);
+    border: 2.5px solid #ffe0ee;
+    animation: fadeUp 0.5s ease;
+    display: none;
+  }
+  .question-card.active { display: block; }
+
+  .question-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .q-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    background: var(--accent1);
+    color: white;
+    border-radius: 99px;
+    padding: 3px 14px;
+    white-space: nowrap;
+  }
+
+  .question-text {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .option-btn {
+    background: var(--bg);
+    border: 2.5px solid #ffe0ee;
+    border-radius: 16px;
+    padding: 14px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent1);
+    background: #fff0f5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(255,107,157,0.15);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent1);
+    background: linear-gradient(135deg, #ff6b9d22, #ffb34722);
+    color: var(--accent1);
+  }
+
+  .option-btn .emoji { font-size: 1.3rem; }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 26px;
+  }
+
+  .btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 99px;
+    padding: 11px 30px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: white;
+    box-shadow: 0 4px 14px rgba(255,107,157,0.3);
+  }
+
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,157,0.4); }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-back {
+    background: white;
+    color: var(--muted);
+    border: 2px solid #eee;
+  }
+  .btn-back:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* ─── RESULTADO ─── */
+  #result-screen {
+    display: none;
+    text-align: center;
+    animation: fadeUp 0.7s ease;
+    max-width: 680px;
+    margin: 30px auto 0;
+  }
+
+  .result-card {
+    background: white;
+    border-radius: 28px;
+    padding: 40px 32px 36px;
+    box-shadow: 0 12px 48px rgba(255,107,157,0.18);
+    border: 3px solid #ffe0ee;
+  }
+
+  .result-cat-emoji { font-size: 5rem; display: block; margin-bottom: 12px; }
+
+  .result-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    color: var(--accent1);
+    margin-bottom: 6px;
+  }
+
+  .result-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .result-desc {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 2px solid #ffe0ee;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+
+  /* Tabla de resultados */
+  .results-table-wrap { margin-top: 10px; }
+  .results-table-wrap h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: var(--accent2);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    font-size: 0.93rem;
+  }
+
+  thead th {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    text-align: left;
+  }
+
+  tbody tr {
+    background: var(--bg);
+    border-radius: 12px;
+    transition: background 0.15s;
+  }
+
+  tbody tr.highlight-row {
+    background: linear-gradient(90deg, #fff0f5, #fff8e0);
+    font-weight: 800;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    vertical-align: middle;
+  }
+
+  tbody td:first-child { border-radius: 12px 0 0 12px; }
+  tbody td:last-child { border-radius: 0 12px 12px 0; }
+
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .score-bar-wrap {
+    background: #ffe0ee;
+    border-radius: 99px;
+    height: 8px;
+    min-width: 60px;
+    overflow: hidden;
+  }
+
+  .score-bar { height: 100%; border-radius: 99px; }
+
+  .btn-restart {
+    margin-top: 28px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent4));
+    color: #2d6a4f;
+    font-size: 1rem;
+    padding: 13px 36px;
+  }
+  .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(126,200,227,0.35); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .result-card { padding: 28px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="paw">🐾</span>
+  <h1>¿Qué Gato Eres?</h1>
+  <p>Responde las preguntas y descubre tu tipo de gatito interior 🐱</p>
+</header>
+
+<div class="quiz-container" id="quiz-container">
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar"></div></div>
+
+  <!-- Q1 -->
+  <div class="question-card active" data-q="0">
+    <div class="question-header">
+      <span class="q-number">1 / 8</span>
+      <span class="question-text">🎨 ¿Cuál es tu color favorito?</span>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-val="norte"><span class="emoji">💜</span> Morado</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">💚</span> Verde</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">💙</span> Azul</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🩷</span> Rosa</button>
+    </div>
+    <div class="nav-row">
+      <span></span>
+      <button class="btn btn-next" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card" data-q="1">
+    <div class="question-header">
+      <span class="q-number">2 / 8</span>
+      <span class="question-text">🍬 ¿Cuál es tu dulce favorito?</span>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-val="norte"><span class="emoji">🍫</span> Mazapán</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🍭</span> Tutsi Pop</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🍭</span> Pulparindo</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🍬</span> Carlos V</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back">← Atrás</button>
+      <button class="btn btn-next" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card" data-q="2">
+    <div class="question-header">
+      <span class="q-number">3 / 8</span>
+      <span class="question-text">🥤 ¿Cuál es tu bebida favorita?</span>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-val="norte"><span class="emoji">🍵</span> Té</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🥤</span> Refresco</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">☕</span> Café</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🥛</span> Leche</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back">← Atrás</button>
+      <button class="btn btn-next" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card" data-q="3">
+    <div class="question-header">
+      <span class="q-number">4 / 8</span>
+      <span class="question-text">🌤️ ¿Qué clima prefieres?</span>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-val="bellaco"><span class="emoji">☀️</span> Soleado</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🌸</span> Primaveral</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🌧️</span> Lluvioso</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">☁️</span> Nublado</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back">← Atrás</button>
+      <button class="btn btn-next" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card" data-q="4">
+    <div class="question-header">
+      <span class="q-number">5 / 8</span>
+      <span class="question-text">🎵 ¿Qué música prefieres?</span>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🎤</span> Pop</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🎶</span> Reguetón</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🤠</span> Corridos</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🇰🇷</span> K-Pop</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back">← Atrás</button>
+      <button class="btn btn-next" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card" data-q="5">
+    <div class="question-header">
+      <span class="q-number">6 / 8</span>
+      <span class="question-text">🐾 ¿Qué animal preferirías como mascota?</span>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🐶</span> Perros</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🐭</span> Roedores</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🐱</span> Gatos</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🦎</span> Lagartos</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back">← Atrás</button>
+      <button class="btn btn-next" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card" data-q="6">
+    <div class="question-header">
+      <span class="q-number">7 / 8</span>
+      <span class="question-text">🌍 ¿Qué país preferirías visitar?</span>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-val="norte"><span class="emoji">🇷🇺</span> Rusia</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🇺🇸</span> E.U.A.</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🇰🇷</span> Corea del Sur</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🇲🇽</span> México</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back">← Atrás</button>
+      <button class="btn btn-next" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card" data-q="7">
+    <div class="question-header">
+      <span class="q-number">8 / 8</span>
+      <span class="question-text">🍰 ¿Qué pastel prefieres?</span>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-val="norte"><span class="emoji">🍫</span> Chocolate</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🎂</span> Red Velvet</button>
+      <button class="option-btn" data-val="norte"><span class="emoji">🍦</span> Vainilla</button>
+      <button class="option-btn" data-val="bellaco"><span class="emoji">🥕</span> Zanahoria</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back">← Atrás</button>
+      <button class="btn btn-next" disabled>Ver mi resultado 🐱</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div id="result-screen">
+  <div class="result-card">
+    <span class="result-cat-emoji" id="res-emoji">🐱</span>
+    <div class="result-title" id="res-title">Gato Norteño</div>
+    <div class="result-subtitle" id="res-subtitle">Tu tipo de gato interior</div>
+    <div class="result-desc" id="res-desc">Descripción aquí</div>
+
+    <div class="results-table-wrap">
+      <h2>📊 Tabla de resultados</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>🐱 Tipo de gato</th>
+            <th>Puntuación</th>
+            <th>Afinidad</th>
+          </tr>
+        </thead>
+        <tbody id="result-table-body"></tbody>
+      </table>
+    </div>
+
+    <button class="btn btn-restart" onclick="restart()">🔄 Volver a jugar</button>
+  </div>
+</div>
+
+<script>
+const TOTAL = 8;
+let answers = new Array(TOTAL).fill(null);
+let current = 0;
+
+const cats = {
+  norte: {
+    name: "Gato Norteño",
+    emoji: "🤠",
+    subtitle: "El gato relajado y auténtico",
+    desc: "Eres un gato con mucho carácter y raíces. Te gustan las tradiciones, la tranquilidad y disfrutas de las cosas sencillas de la vida. Eres leal, cariñoso con quienes se ganan tu confianza y nunca le entras al drama. 🎶 Si fueras un corrido, serías el favorito de todos.",
+    color: "#ffb347",
+    barColor: "linear-gradient(90deg, #ffb347, #ff8c42)"
+  },
+  bellaco: {
+    name: "Gato Bellaco",
+    emoji: "😼",
+    subtitle: "El gato urbano y energético",
+    desc: "Eres un gato lleno de energía y actitud. Te encanta el movimiento, la ciudad y siempre estás al tanto de lo más new. Eres sociable, audaz y no le tienes miedo a nada. 💃 Si fueras una canción, sería un perreo de los buenos.",
+    color: "#ff6b9d",
+    barColor: "linear-gradient(90deg, #ff6b9d, #c44dff)"
+  }
+};
+
+const cards = document.querySelectorAll('.question-card');
+const progressBar = document.getElementById('progress-bar');
+
+function updateProgress() {
+  const pct = (current / TOTAL) * 100;
+  progressBar.style.width = pct + '%';
+}
+
+cards.forEach((card, qi) => {
+  card.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      card.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      answers[qi] = btn.dataset.val;
+      card.querySelector('.btn-next').disabled = false;
+    });
+  });
+
+  const nextBtn = card.querySelector('.btn-next');
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      if (answers[qi] === null) return;
+      if (qi === TOTAL - 1) {
+        showResult();
+      } else {
+        card.classList.remove('active');
+        current = qi + 1;
+        cards[current].classList.add('active');
+        updateProgress();
+      }
+    });
+  }
+
+  const backBtn = card.querySelector('.btn-back');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      card.classList.remove('active');
+      current = qi - 1;
+      cards[current].classList.add('active');
+      updateProgress();
+    });
+  }
+});
+
+function showResult() {
+  progressBar.style.width = '100%';
+  document.getElementById('quiz-container').style.display = 'none';
+
+  const scores = { norte: 0, bellaco: 0 };
+  answers.forEach(a => { if (a) scores[a]++; });
+
+  const winner = scores.norte >= scores.bellaco ? 'norte' : 'bellaco';
+  const cat = cats[winner];
+
+  document.getElementById('res-emoji').textContent = cat.emoji;
+  document.getElementById('res-title').textContent = cat.name;
+  document.getElementById('res-subtitle').textContent = cat.subtitle;
+  document.getElementById('res-desc').textContent = cat.desc;
+
+  // Tabla
+  const tbody = document.getElementById('result-table-body');
+  tbody.innerHTML = '';
+  const order = winner === 'norte' ? ['norte','bellaco'] : ['bellaco','norte'];
+  order.forEach((key, i) => {
+    const c = cats[key];
+    const score = scores[key];
+    const pct = Math.round((score / TOTAL) * 100);
+    const tr = document.createElement('tr');
+    if (i === 0) tr.classList.add('highlight-row');
+    tr.innerHTML = `
+      <td><span class="cat-pill">${c.emoji} ${c.name}</span></td>
+      <td><strong>${score} / ${TOTAL}</strong></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="score-bar-wrap" style="width:90px">
+            <div class="score-bar" style="width:${pct}%;background:${c.color}"></div>
+          </div>
+          <span style="font-size:0.85rem;color:var(--muted);font-weight:700">${pct}%</span>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+  rs.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restart() {
+  answers = new Array(TOTAL).fill(null);
+  current = 0;
+  cards.forEach(c => {
+    c.classList.remove('active');
+    c.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    const nb = c.querySelector('.btn-next');
+    if (nb) nb.disabled = true;
+  });
+  cards[0].classList.add('active');
+  progressBar.style.width = '0%';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-container').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
